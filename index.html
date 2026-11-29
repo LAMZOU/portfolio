@@ -842,8 +842,9 @@
         : "⚠️ Copying this content is disabled.";
     }
 
-    document.querySelectorAll('.lang-switch button').forEach(function(btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+    document.querySelectorAll('[data-href-fr][data-href-en]').forEach(function(el) {
+      const value = el.getAttribute('data-href-' + lang);
+      if (value !== null) el.setAttribute('href', value);
     });
 
     try { localStorage.setItem('preferred-lang', lang); } catch (e) {}

@@ -704,12 +704,12 @@
       <a href="mailto:lamienmathieu2018@gmail.com">📧 lamienmathieu2018@gmail.com</a>
       <a href="tel:+22605010531">📱 +226 05 01 05 31</a>
       <a href="CV.pdf" target="_blank"
-   data-fr="📄 Télécharger mon CV"
-   data-en="📄 Download my CV"
-   data-href-fr="CV.pdf"
-   data-href-en="CV_EN.pdf">
-   📄 Télécharger mon CV
-</a>
+         data-fr="📄 Télécharger mon CV"
+         data-en="📄 Download my CV"
+         data-href-fr="CV.pdf"
+         data-href-en="CV_EN.pdf">
+         📄 Télécharger mon CV
+      </a>
       <a href="https://www.linkedin.com/" target="_blank">💼 LinkedIn</a>
     </div>
   </div>
@@ -813,22 +813,33 @@
   function applyLanguage(lang) {
     if (!SUPPORTED_LANGS.includes(lang)) lang = DEFAULT_LANG;
 
+    // 1) Textes simples
     document.querySelectorAll('[data-fr][data-en]').forEach(function(el) {
       const value = el.getAttribute('data-' + lang);
       if (value !== null) el.textContent = value;
     });
 
+    // 2) Textes HTML enrichis
     document.querySelectorAll('[data-fr-html][data-en-html]').forEach(function(el) {
       const value = el.getAttribute('data-' + lang + '-html');
       if (value !== null) el.innerHTML = value;
     });
 
+    // 3) Liens de téléchargement (CV FR / CV EN)
+    document.querySelectorAll('[data-href-fr][data-href-en]').forEach(function(el) {
+      const value = el.getAttribute('data-href-' + lang);
+      if (value !== null) el.setAttribute('href', value);
+    });
+
+    // 4) <html lang>
     document.documentElement.setAttribute('lang', lang);
 
+    // 5) Titre de l'onglet
     document.title = (lang === 'fr')
       ? "Zounouyavé LAMIEN — Contrôleur de Gestion · Économiste · Ingénieur Financier"
       : "Zounouyavé LAMIEN — Management Controller · Economist · Financial Engineer";
 
+    // 6) Meta description
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute('content', (lang === 'fr')
@@ -836,26 +847,34 @@
         : "Professional portfolio of Zounouyavé LAMIEN — PhD in Applied Economics, Management Controller, Banking-Finance and AI specialist.");
     }
 
+    // 7) Bandeau d'avertissement
     if (warning) {
       warning.textContent = (lang === 'fr')
         ? "⚠️ La copie de ce contenu est désactivée."
         : "⚠️ Copying this content is disabled.";
     }
 
-    document.querySelectorAll('[data-href-fr][data-href-en]').forEach(function(el) {
-      const value = el.getAttribute('data-href-' + lang);
-      if (value !== null) el.setAttribute('href', value);
+    // 8) État visuel des boutons de langue (le bouton actif change)
+    document.querySelectorAll('.lang-switch button').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
     });
 
+    // 9) Mémorisation
     try { localStorage.setItem('preferred-lang', lang); } catch (e) {}
   }
 
+  /* =========================================================
+     4. ÉCOUTEURS : clic sur les boutons FR / EN
+     ========================================================= */
   document.querySelectorAll('.lang-switch button').forEach(function(btn) {
     btn.addEventListener('click', function() {
       applyLanguage(btn.getAttribute('data-lang'));
     });
   });
 
+  /* =========================================================
+     5. LANGUE INITIALE : localStorage > navigateur > défaut
+     ========================================================= */
   let initialLang = DEFAULT_LANG;
   try {
     const saved = localStorage.getItem('preferred-lang');
@@ -869,7 +888,7 @@
   applyLanguage(initialLang);
 
   /* =========================================================
-     4. ANIMATIONS AU SCROLL
+     6. ANIMATIONS AU SCROLL
      ========================================================= */
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -879,7 +898,7 @@
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
   /* =========================================================
-     5. FERMER LE MENU MOBILE
+     7. FERMER LE MENU MOBILE
      ========================================================= */
   document.querySelectorAll('nav ul a').forEach(a => {
     a.addEventListener('click', () => {
